@@ -9,6 +9,7 @@
 #include "logging/log.h"
 #include "telemetry-task/telemetry-task.h"
 #include "firmware.h"
+#include "block-task/block-task.h"
 
 typedef enum
 {
@@ -55,11 +56,13 @@ int main()
         profiling_start(STOPWATCH_TELEMETRY);
         telemetry_task_handle();
         profiling_stop(STOPWATCH_PI);
+        block_task_handle();
         #else
         led_task_handle();
         button_task_handle();
         pi_task_handle();
         telemetry_task_handle();
+        block_task_handle();
         const command_t *command = stdio_text_protocol_handle();
         #endif
         if (command != NULL)

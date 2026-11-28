@@ -31,6 +31,7 @@ target_link_libraries(platform PRIVATE
     pico_stdlib
     pico_unique_id
     hardware_adc
+    hardware_dma
 )
 
 
@@ -45,6 +46,7 @@ add_library(logic STATIC
     logic/button-task/button-task.c
     logic/pi-task/pi-task.c
     logic/telemetry-task/telemetry-task.c
+    logic/block-task/block-task.c
 )
 
 target_include_directories(logic PUBLIC

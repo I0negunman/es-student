@@ -14,6 +14,7 @@
 #include "systime/systime.h"
 #include "platform/platform.h"
 #include "telemetry-task/telemetry-task.h"
+#include "block-task/block-task.h"
 
 
 static bool parse_u32(const char *text, uint32_t *value)
@@ -282,6 +283,42 @@ void cmd_cap_dump(const command_t *command) {
 }
 }
 
+void print_dma_cap(const uint16_t *samples, uint32_t count, uint32_t time_us) {
+    uint64_t sum = 0;
+    uint16_t min = samples[0];
+    uint16_t max = samples[0];
+    for (int i = 0; i < count; i++) {
+        sum += samples[i];
+        if (samples[i] < min) {
+            min =  samples[i];
+        }
+        if (samples[i] > max) {
+            max =  samples[i];
+        }
+    }
+    printf("dma_cap: %lu samples in %lu us, expected %llu us, min %u max %u mean %.01f\n", count, time_us, (uint64_t)count * 1000000 / PLATFORM_SAMPLE_RATE_HZ, min, max, (double)sum/count);
+    return;
+}
+
+void cmd_dma_cap(const command_t *command) {
+    uint32_t count;
+    if (command->argc != 1 || !parse_u32(command->argv[0], &count))
+    {
+        printf("error: usage dma_cap <N>\n");
+        return;
+    }     
+
+    if (count == 0 || count > PLATFORM_BLOCK_MAX) {
+        printf("error: N must be 1..8192\n");
+        return;
+    }
+
+    if (!block_task_start(count, print_dma_cap)) {
+        printf("error: adc busy\n");
+        return;
+    }
+    return;
+}
 
 
 const api_command_t api_commands[] = {
@@ -305,6 +342,7 @@ const api_command_t api_commands[] = {
     { "timer_blink_stop", "stop timer blink, number of toggles", cmd_timer_blink_stop },
     { "cap_start", "start capture", cmd_cap_start},
     { "cap_dump", "see capture results", cmd_cap_dump},
+    { "dma_cap", "starts transfer of data through dma", cmd_dma_cap}
 };
 
 const uint64_t api_command_count = sizeof(api_commands) / sizeof(api_commands[0]);
