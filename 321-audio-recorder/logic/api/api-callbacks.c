@@ -15,7 +15,9 @@
 #include "platform/platform.h"
 #include "telemetry-task/telemetry-task.h"
 #include "block-task/block-task.h"
+#include "stream-task/stream-task.h"
 
+#define STREAM_BLINK_PERIOD_MS 250
 
 static bool parse_u32(const char *text, uint32_t *value)
 {
@@ -321,6 +323,41 @@ void cmd_dma_cap(const command_t *command) {
 }
 
 
+void cmd_stream_start(const command_t *command) {
+    uint32_t bits = 16;
+
+    if (command->argc > 1) {
+        printf("error: usage stream_start [8|16]\n");
+        return;
+    }
+
+    if (command->argc == 1) {
+        if (!parse_u32(command->argv[0], &bits) ||
+            (bits != 8 && bits != 16)) {
+            printf("error: usage stream_start [8|16]\n");
+            return;
+        }
+    }
+
+    if (!stream_task_start(bits)) {
+        printf("error: adc busy\n");
+        return;
+    }
+
+    printf("stream: started, 44100 Hz, %lu bit\n", bits);
+
+    platform_blink_start(STREAM_BLINK_PERIOD_MS);
+    led_task_set_state(LED_STATE_OFF);
+}
+
+void cmd_stream_stop(const command_t *command) {
+    if (stream_task_get_state() == STREAM_STATE_RUN) {
+        stream_task_stop();
+        printf("stream: stopped, %lu frames, %lu samples, %lu overruns\n", stream_task_get_frames(), stream_task_get_samples(), stream_task_get_overruns());
+        platform_blink_stop();
+    }
+    return;
+}
 const api_command_t api_commands[] = {
     { "info", "device passport", cmd_info },
     { "uptime", "time since reset", cmd_uptime },
@@ -342,7 +379,9 @@ const api_command_t api_commands[] = {
     { "timer_blink_stop", "stop timer blink, number of toggles", cmd_timer_blink_stop },
     { "cap_start", "start capture", cmd_cap_start},
     { "cap_dump", "see capture results", cmd_cap_dump},
-    { "dma_cap", "starts transfer of data through dma", cmd_dma_cap}
+    { "dma_cap", "starts transfer of data through dma", cmd_dma_cap},
+    { "stream_start", "starts two-buffer stream of data", cmd_stream_start},
+    { "stream_stop", "stops two-buffer stream of data", cmd_stream_stop},
 };
 
 const uint64_t api_command_count = sizeof(api_commands) / sizeof(api_commands[0]);

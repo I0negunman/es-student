@@ -18,7 +18,8 @@ typedef enum
     STOPWATCH_LED,
     STOPWATCH_BUTTON,
     STOPWATCH_PI,
-    STOPWATCH_TELEMETRY
+    STOPWATCH_TELEMETRY,
+    STOPWATCH_STREAM,
 } stopwatch_id_t;
 
 
@@ -33,10 +34,11 @@ int main()
     profiling_stopwatch_init(STOPWATCH_BUTTON, "button");
     profiling_stopwatch_init(STOPWATCH_PI, "pi");
     profiling_stopwatch_init(STOPWATCH_TELEMETRY, "telemetry");
+    profiling_stopwatch_init(STOPWATCH_STREAM, "stream");
     #endif
     button_task_init(led_task_next_state);
     telemetry_task_init(api_print_telemetry);
-
+    stream_task_init(api_send_frame);
     while (1)
     {
         #if PROFILING_ENABLED
@@ -57,12 +59,16 @@ int main()
         telemetry_task_handle();
         profiling_stop(STOPWATCH_PI);
         block_task_handle();
+        profiling_start(STOPWATCH_STREAM);
+        stream_task_handle();
+        profiling_stop(STOPWATCH_STREAM);
         #else
         led_task_handle();
         button_task_handle();
         pi_task_handle();
         telemetry_task_handle();
         block_task_handle();
+        stream_task_handle();
         const command_t *command = stdio_text_protocol_handle();
         #endif
         if (command != NULL)
