@@ -358,6 +358,25 @@ void cmd_stream_stop(const command_t *command) {
     }
     return;
 }
+
+void cmd_generate_tone(const command_t *command) {
+    uint32_t freq_hz;
+    if (command->argc != 1 || !parse_u32(command->argv[0], &freq_hz))
+    {
+        printf("error: usage generate_tone <Hz>\n");
+        return;
+    }         
+    if (!platform_tone_set(freq_hz)) {
+        printf("error: Hz must be 0 or 20..20000\n");
+        return;
+    }
+    if (freq_hz == 0) {
+        printf("tone: off\n");
+        return;
+    }
+    printf("tone: %lu Hz\n", freq_hz);
+}
+
 const api_command_t api_commands[] = {
     { "info", "device passport", cmd_info },
     { "uptime", "time since reset", cmd_uptime },
@@ -382,6 +401,7 @@ const api_command_t api_commands[] = {
     { "dma_cap", "starts transfer of data through dma", cmd_dma_cap},
     { "stream_start", "starts two-buffer stream of data", cmd_stream_start},
     { "stream_stop", "stops two-buffer stream of data", cmd_stream_stop},
+    { "generate_tone", "generate tone through PWM", cmd_generate_tone},
 };
 
 const uint64_t api_command_count = sizeof(api_commands) / sizeof(api_commands[0]);
