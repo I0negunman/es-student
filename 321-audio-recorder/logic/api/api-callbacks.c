@@ -377,6 +377,41 @@ void cmd_generate_tone(const command_t *command) {
     printf("tone: %lu Hz\n", freq_hz);
 }
 
+static void cmd_hang(const command_t *command)
+{
+    printf("hang: superloop stopped\n");
+
+    // суперцикл больше не идёт, прерывания приходят как прежде
+    while (1)
+    {
+    }
+}
+
+void cmd_wdt_enable(const command_t *command) {
+    uint32_t timeout_ms;
+    if (command->argc != 1 || !parse_u32(command->argv[0], &timeout_ms))
+    {
+        printf("error: usage wdt_enable <timeout_ms>\n");
+        return;
+    }   
+    if (!platform_watchdog_enable(timeout_ms)){
+        printf("error: timeout_ms must be 1..8388\n");
+        return;
+    }
+    printf("wdt: enabled, timeout %lu ms\n", timeout_ms);
+    return;
+}
+
+void cmd_reset_reason(const command_t *command) {
+    uint32_t restarts = 0;
+    if (platform_watchdog_caused_reset(&restarts)) {
+        printf("reset: watchdog, restarts %lu\n", restarts);
+        return;
+    }
+    printf("reset: other, restarts %lu\n", restarts);
+    return;
+}
+
 const api_command_t api_commands[] = {
     { "info", "device passport", cmd_info },
     { "uptime", "time since reset", cmd_uptime },
@@ -402,6 +437,9 @@ const api_command_t api_commands[] = {
     { "stream_start", "starts two-buffer stream of data", cmd_stream_start},
     { "stream_stop", "stops two-buffer stream of data", cmd_stream_stop},
     { "generate_tone", "generate tone through PWM", cmd_generate_tone},
+    { "hang", "hang the program via endless loop", cmd_hang},
+    { "wdt_enable", "enable watchdog timer: usage wdt_enable <timeout_ms>", cmd_wdt_enable},
+    { "reset_reason", "see the reason of previous reset", cmd_reset_reason},
 };
 
 const uint64_t api_command_count = sizeof(api_commands) / sizeof(api_commands[0]);

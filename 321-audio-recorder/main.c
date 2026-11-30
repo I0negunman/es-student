@@ -61,6 +61,7 @@ int main()
         block_task_handle();
         profiling_start(STOPWATCH_STREAM);
         stream_task_handle();
+
         profiling_stop(STOPWATCH_STREAM);
         #else
         led_task_handle();
@@ -75,6 +76,10 @@ int main()
         {
             api_handle(command);
         }
+        platform_watchdog_feed();
+        #if PROFILING_ENABLED
         profiling_stop(STOPWATCH_LOOP);
+        #else
+        #endif
     }
 }

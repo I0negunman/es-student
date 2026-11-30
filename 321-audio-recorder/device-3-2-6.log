@@ -1,0 +1,84 @@
+задание: 3.2.6
+проект: 321-audio-recorder
+устройство: 2e8a:000a
+серийный номер: E66098F29B1D7339
+порт: /dev/ttyACM0
+начало: 2026-11-30T10:46:46
+   0.000 --> 
+   0.504 --> help
+   0.504 <-- help
+   0.504 <-- help             list of commands
+   0.504 <-- info             device passport
+   0.505 <-- uptime           time since reset
+   0.505 <-- led_enable       turn on LED
+   0.505 <-- led_disable      turn off LED
+   0.505 <-- led_blink        blink LED
+   0.505 <-- led_period       set LED period: led_period <period_ms>
+   0.505 <-- button           see state of the button and amount of presses
+   0.505 <-- pi               see status of pi calculation or its result
+   0.505 <-- pi_start         precision <numbers after the dot>
+   0.505 <-- profiling        see profiling results
+   0.506 <-- profiling_reset  reset profiling results
+   0.506 <-- get_voltage      get voltage on ACP channel
+   0.506 <-- get_temp         chip temperature, degrees Celsius
+   0.506 <-- tm_start         start telemetry: tm_start <period_ms>
+   0.506 <-- tm_stop          stop telemetry
+   0.506 <-- timer_blink_start blink led by timer: timer_blink_start <period_ms>
+   0.506 <-- timer_blink_stop stop timer blink, number of toggles
+   0.506 <-- timer_blink_stop stop timer blink, number of toggles
+   0.506 <-- cap_start        start capture
+   0.506 <-- cap_dump         see capture results
+   0.506 <-- dma_cap          starts transfer of data through dma
+   0.507 <-- stream_start     starts two-buffer stream of data
+   0.507 <-- stream_stop      stops two-buffer stream of data
+   0.507 <-- generate_tone    generate tone through PWM
+   0.507 <-- hang             hang the program via endless loop
+   0.507 <-- wdt_enable       enable watchdog timer: usage wdt_enable <timeout_ms>
+   0.557 <-- reset_reason     see the reason of previous reset
+   1.512 --> info
+   1.562 <-- info
+   1.562 <-- name: es-recorder
+   1.562 <-- version: 1.0.0
+   1.562 <-- project: 321-audio-recorder
+   1.562 <-- repo: https://github.com/I0negunman/es-student
+   1.562 <-- board: pico
+   1.562 <-- serial: E66098F29B1D7339
+   1.562 <-- chip: manufacturer 0x927, part 0x0002, revision 1
+   1.562 <-- pico-sdk: 2.3.0
+   2.517 --> reset_reason
+   2.567 <-- reset_reason
+   2.567 <-- reset: other, restarts 0
+   3.019 --> wdt_enable 9000
+   3.069 <-- wdt_enable 9000
+   3.069 <-- error: timeout_ms must be 1..8388
+   3.522 --> wdt_enable 2000
+   3.572 <-- wdt_enable 2000
+   3.572 <-- wdt: enabled, timeout 2000 ms
+   4.025 --> uptime
+   4.075 <-- uptime
+   4.075 <-- uptime: 5658 ms
+   7.040 --> uptime
+   7.090 <-- uptime
+   7.090 <-- uptime: 8674 ms
+   7.543 --> hang
+   7.593 <-- hang
+   7.593 <-- hang: superloop stopped
+   8.551 --- ждём перезапуска платы
+  10.464 --- плата снова на связи
+  10.464 --> reset_reason
+  10.515 <-- reset_reason
+  10.515 <-- reset: watchdog, restarts 1
+  10.967 --> uptime
+  11.017 <-- uptime
+  11.017 <-- uptime: 1394 ms
+  11.469 --> info
+  11.519 <-- info
+  11.520 <-- name: es-recorder
+  11.520 <-- version: 1.0.0
+  11.520 <-- project: 321-audio-recorder
+  11.520 <-- repo: https://github.com/I0negunman/es-student
+  11.520 <-- board: pico
+  11.520 <-- serial: E66098F29B1D7339
+  11.520 <-- chip: manufacturer 0x927, part 0x0002, revision 1
+  11.520 <-- pico-sdk: 2.3.0
+итог: отправлено кадров 12, принято строк 63
