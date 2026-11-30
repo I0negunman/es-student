@@ -99,3 +99,7 @@ void led_blink_next_state(void) {
             led_task_set_state(250);
     }
 }
+
+void led_task_blink(void) {
+    led_task_set_state(LED_STATE_BLINK);
+}

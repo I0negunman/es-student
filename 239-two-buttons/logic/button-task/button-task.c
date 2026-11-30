@@ -3,6 +3,8 @@
 
 #include <stdio.h>
 
+#define LONG_PRESS_TIME 1000000
+
 typedef enum {
     PRESSED,
     IF_PRESSED,
@@ -11,9 +13,10 @@ typedef enum {
 } button_state_t;
 
 button_t buttons[BUTTONS_COUNT] = {
-    {"Button 1", NULL, 2, 0, 0, 0, 0},
-    {"Button 2", NULL, 2, 0, 0, 0, 0}
+    {"Button 1", NULL, NULL, 2, 0, 0, 0, 0, false},
+    {"Button 2", NULL, NULL, 2, 0, 0, 0, 0, false}
 };
+
 
 void button_task_handle(void)
 {
@@ -21,6 +24,7 @@ void button_task_handle(void)
         button_t *button = &buttons[number];
 
         button_task_callback_t on_press_callback = button->on_press_callback;
+        button_task_callback_t on_press_callback_second = button->on_press_callback_second;
         uint8_t button_pin = button->button_pin;
         bool not_pressed = platform_button_read(button_pin);
 
@@ -36,20 +40,25 @@ void button_task_handle(void)
 
         case IF_PRESSED:
             if (not_pressed) {
+                button->if_long_pressed = false;
                 button->button_state = RELEASED;
                 continue;
             }
             if (!not_pressed) {
                 if ((systime_us() - button->pressed_time) > 20000) {
                     button->button_state = PRESSED;
-                    on_press_callback();
                     button->counter += 1;
                 }
+
                 continue;
             }
             continue;
 
         case PRESSED:
+            if ((systime_us() - button->pressed_time) > LONG_PRESS_TIME && !button->if_long_pressed && on_press_callback_second != NULL) {
+                button->if_long_pressed = true;
+                on_press_callback_second();
+            }
             if (not_pressed) {
                 button->unpressed_time = systime_us();
                 button->button_state = IF_RELEASED;
@@ -64,7 +73,11 @@ void button_task_handle(void)
             }
             if (not_pressed) {
                 if ((systime_us() - button->unpressed_time) > 20000) {
-                    button->button_state = RELEASED;
+                    if (!button->if_long_pressed) {
+                        on_press_callback();
+                    }
+                    button->if_long_pressed = false;
+                    button->button_state = RELEASED;  
                 }
                 continue;
             }
@@ -90,7 +103,8 @@ uint32_t button_task_get_press_count(void) {
     return buttons[0].counter;
 }
 
-void button_task_init(button_task_callback_t on_press, uint8_t number) {
+void button_task_init(button_task_callback_t on_press, button_task_callback_t on_press_second, uint8_t number) {
     buttons[number].on_press_callback = on_press;
+    buttons[number].on_press_callback_second = on_press_second;
     buttons[number].button_pin = buttons_pins[number];
 }

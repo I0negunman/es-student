@@ -36,8 +36,8 @@ int main()
     profiling_stopwatch_init(STOPWATCH_BUTTON, "button");
     profiling_stopwatch_init(STOPWATCH_PI, "pi");
     #endif
-    button_task_init(led_task_next_state, FIRST);
-    button_task_init(led_blink_next_state, SECOND);
+    button_task_init(led_task_next_state, led_task_blink, FIRST);
+    button_task_init(led_blink_next_state, NULL, SECOND);
 
     while (1)
     {
